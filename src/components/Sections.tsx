@@ -133,60 +133,62 @@ export function Flow() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const ctx = gsap.context(() => {
-      const scenes = gsap.utils.toArray<HTMLElement>(".journey__scene");
+    // Automatically rebuild or destroy animations when the viewport changes.
+    const media = gsap.matchMedia(section);
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set(scenes, { clearProps: "all" });
-        return;
-      }
+    // Mobile and reduced-motion: use the normal document layout.
+    media.add("(max-width: 860px), (prefers-reduced-motion: reduce)", () => {
+      setActiveStep(0);
+    });
 
-      if (window.matchMedia("(max-width: 760px)").matches) {
-        gsap.set(scenes, { clearProps: "all" });
-        return;
-      }
+    // Desktop: enable the pinned cinematic experience.
+    media.add(
+      "(min-width: 861px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const scenes = gsap.utils.toArray<HTMLElement>(".journey__scene");
 
-      gsap.set(scenes.slice(1), { autoAlpha: 0 });
+        gsap.set(scenes.slice(1), { autoAlpha: 0 });
 
-      const timeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".journey__stage",
-          start: "top top",
-          end: "+=400%",
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const nextStep = Math.min(
-              JOURNEY.length - 1,
-              Math.floor(self.progress * JOURNEY.length),
-            );
-            setActiveStep(nextStep);
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".journey__stage",
+            start: "top top",
+            end: "+=400%",
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const nextStep = Math.min(
+                JOURNEY.length - 1,
+                Math.floor(self.progress * JOURNEY.length),
+              );
+              setActiveStep(nextStep);
+            },
           },
-        },
-      });
+        });
 
-      scenes.forEach((scene, index) => {
-        if (index === 0) return;
+        scenes.forEach((scene, index) => {
+          if (index === 0) return;
 
-        timeline
-          .to(scenes[index - 1], { autoAlpha: 0, duration: 1 }, index - 1)
-          .fromTo(
-            scene,
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 1 },
-            index - 1,
-          );
-      });
+          timeline
+            .to(scenes[index - 1], { autoAlpha: 0, duration: 1 }, index - 1)
+            .fromTo(
+              scene,
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: 1 },
+              index - 1,
+            );
+        });
 
-      ScrollTrigger.refresh();
-    }, section);
+        ScrollTrigger.refresh();
+      },
+    );
 
-    return () => ctx.revert();
+    return () => media.revert();
   }, []);
 
   return (
-    <section className="journey" id="journey" ref={sectionRef}>
+    <section className="journey" id="guest-journey" ref={sectionRef}>
       <div className="journey__intro shell">
         <span className="eyebrow">THE GUEST JOURNEY</span>
         <h2 className="h2">
