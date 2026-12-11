@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowIcon } from "./Icons";
@@ -77,81 +77,168 @@ export function Manifesto() {
   );
 }
 
-const STEPS = [
+const JOURNEY = [
   {
-    k: "01",
-    title: "Reserve",
-    copy: "Availability and rate locked on the property’s own booking page.",
+    number: "01",
+    eyebrow: "THE FIRST IMPRESSION",
+    title: "Discover.",
+    description:
+      "Every memorable stay begins somewhere. A beautiful digital experience introduces the property and invites guests to explore.",
+    detail: "PROPERTY WEBSITE · DIGITAL PRESENCE",
+    image: "/frames/still-0.2.jpg",
   },
   {
-    k: "02",
-    title: "Arrive",
-    copy: "The front desk opens a reservation that already exists — no re-typing.",
+    number: "02",
+    eyebrow: "THE MOMENT OF DECISION",
+    title: "Reserve.",
+    description:
+      "Guests explore availability, choose their stay and make a reservation through a seamless booking experience.",
+    detail: "BOOKING · RESERVATIONS",
+    image: "/frames/still-6.0.jpg",
   },
   {
-    k: "03",
-    title: "In room",
-    copy: "The QR knows the suite, the stay and the folio behind it.",
+    number: "03",
+    eyebrow: "A WARM WELCOME",
+    title: "Arrive.",
+    description:
+      "The guest arrives. The front desk has the reservation details ready, helping the team deliver a smoother welcome.",
+    detail: "FRONT DESK · GUEST PROFILES",
+    image: "/frames/still-12.5.jpg",
   },
   {
-    k: "04",
-    title: "Settle",
-    copy: "Requests, charges and notes land on the same folio, in order.",
+    number: "04",
+    eyebrow: "EVERY MOMENT MATTERS",
+    title: "Experience.",
+    description:
+      "From room readiness to guest requests, the hotel team stays connected throughout the guest's experience.",
+    detail: "OPERATIONS · HOUSEKEEPING · GUEST SERVICES",
+    image: "/frames/still-36.0.jpg",
+  },
+  {
+    number: "05",
+    eyebrow: "UNTIL WE MEET AGAIN",
+    title: "Depart.",
+    description:
+      "A clear checkout brings the stay together, with billing and guest history connected to the same journey.",
+    detail: "BILLING · CHECKOUT · GUEST HISTORY",
+    image: "/frames/still-40.0.jpg",
   },
 ];
 
 export function Flow() {
-  const lineRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
-    if (!lineRef.current || !sectionRef.current) return;
-    const tween = gsap.fromTo(
-      lineRef.current,
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        ease: "none",
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      const scenes = gsap.utils.toArray<HTMLElement>(".journey__scene");
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.set(scenes, { clearProps: "all" });
+        return;
+      }
+
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        gsap.set(scenes, { clearProps: "all" });
+        return;
+      }
+
+      gsap.set(scenes.slice(1), { autoAlpha: 0 });
+
+      const timeline = gsap.timeline({
         scrollTrigger: {
-          trigger: lineRef.current,
-          start: "top 88%",
-          end: "top 48%",
-          scrub: true,
+          trigger: ".journey__stage",
+          start: "top top",
+          end: "+=400%",
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const nextStep = Math.min(
+              JOURNEY.length - 1,
+              Math.floor(self.progress * JOURNEY.length),
+            );
+            setActiveStep(nextStep);
+          },
         },
-      },
-    );
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
+      });
+
+      scenes.forEach((scene, index) => {
+        if (index === 0) return;
+
+        timeline
+          .to(scenes[index - 1], { autoAlpha: 0, duration: 1 }, index - 1)
+          .fromTo(
+            scene,
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 1 },
+            index - 1,
+          );
+      });
+
+      ScrollTrigger.refresh();
+    }, section);
+
+    return () => ctx.revert();
   }, []);
 
   return (
-    <section className="flow" ref={sectionRef}>
-      <div className="shell">
-        <div className="flow__head">
-          <div data-reveal>
-            <p className="eyebrow">One record</p>
-            <h2 className="h2">The same guest, at every door.</h2>
+    <section className="journey" id="journey" ref={sectionRef}>
+      <div className="journey__intro shell">
+        <span className="eyebrow">THE GUEST JOURNEY</span>
+        <h2 className="h2">
+          From the first hello
+          <br />
+          to the last goodbye.
+        </h2>
+        <p>
+          A connected experience for every guest, and a clearer picture for
+          every team behind the stay.
+        </p>
+      </div>
+
+      <div className="journey__stage">
+        <div className="journey__progress">
+          <span>THE JOURNEY</span>
+          <div className="journey__progress-track">
+            <div
+              className="journey__progress-fill"
+              style={{ width: `${((activeStep + 1) / JOURNEY.length) * 100}%` }}
+            />
           </div>
-          <p className="lede" data-reveal>
-            No exports, no re-keying, no “can you send that across”. The guest
-            is written once and every surface reads the same record, from
-            booking to checkout.
-          </p>
+          <span>{String(activeStep + 1).padStart(2, "0")} / 05</span>
         </div>
-        <div className="flow__steps">
-          <div className="flow__line" ref={lineRef} />
-          <ol>
-            {STEPS.map((s) => (
-              <li key={s.k} data-reveal>
-                <span>{s.k}</span>
-                <h4>{s.title}</h4>
-                <p>{s.copy}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+
+        {JOURNEY.map((step, index) => (
+          <article
+            className={`journey__scene ${index === 0 ? "is-active" : ""}`}
+            key={step.number}
+          >
+            <div className="journey__image">
+              <img
+                src={step.image}
+                alt=""
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
+            <div className="journey__shade" />
+
+            <div className="journey__content shell">
+              <span className="journey__eyebrow">
+                {step.number} — {step.eyebrow}
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+              <span className="journey__detail">{step.detail}</span>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
