@@ -121,7 +121,7 @@ const JOURNEY = [
     description:
       "A clear checkout brings the stay together, with billing and guest history connected to the same journey.",
     detail: "BILLING · CHECKOUT · GUEST HISTORY",
-    image: "/frames/still-40.0.jpg",
+    image: "/frames/still-40.5.jpg",
   },
 ];
 
