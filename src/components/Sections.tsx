@@ -246,72 +246,61 @@ export function Flow() {
   );
 }
 
-export function Property() {
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    if (!imgRef.current) return;
-    const tween = gsap.fromTo(
-      imgRef.current,
-      { yPercent: -6 },
-      {
-        yPercent: 6,
-        ease: "none",
-        scrollTrigger: {
-          trigger: imgRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      },
-    );
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, []);
+export function PlatformBenefits() {
+  const benefits = [
+    {
+      number: "01",
+      title: "A clearer view of every stay.",
+      description:
+        "Keep booking and guest information connected, from the first reservation through checkout.",
+    },
+    {
+      number: "02",
+      title: "Operations that move together.",
+      description:
+        "Connect front desk, housekeeping and guest services with a shared picture of what's happening across the property.",
+    },
+    {
+      number: "03",
+      title: "More time for hospitality.",
+      description:
+        "Reduce the friction of disconnected tools and repetitive work, so your team can focus on the people they welcome.",
+    },
+  ];
 
   return (
-    <section className="property" id="property">
-      <div className="shell property__grid">
-        <div data-reveal>
-          <p className="eyebrow">The reference property</p>
-          <h2 className="h2">Hatton. Laxapana. 1,100 metres.</h2>
-          <p className="lede">
-            A cliffside house above the Maskeliya valley, four kilometres from
-            Laxapana falls — twelve suites, 80% off-grid, and every surface of
-            Ayubowan running live. The reference property the platform was built
-            around.
+    <section className="benefits" id="benefits">
+      <div className="shell">
+        <div className="benefits__intro" data-reveal>
+          <div>
+            <p className="eyebrow">WHY AYUBOWAN</p>
+            <h2 className="h2">
+              Better systems.
+              <br />
+              Warmer hospitality.
+            </h2>
+          </div>
+
+          <p className="benefits__lead">
+            Hospitality is about people. AYUBOWAN connects the essential systems
+            behind every stay, helping hotel teams work together and deliver a
+            more thoughtful guest experience.
           </p>
-          <dl className="property__stats">
-            <div>
-              <dt>1,100 m</dt>
-              <dd>Elevation</dd>
-            </div>
-            <div>
-              <dt>12</dt>
-              <dd>Suites</dd>
-            </div>
-            <div>
-              <dt>4 km</dt>
-              <dd>To Laxapana</dd>
-            </div>
-            <div>
-              <dt>80%</dt>
-              <dd>Off-grid</dd>
-            </div>
-          </dl>
         </div>
-        <figure className="property__media" data-reveal>
-          <img
-            ref={imgRef}
-            src="/frames/still-31.5.jpg"
-            alt="The Ayubowan entrance at dusk"
-          />
-          <figcaption className="property__caption">
-            Hill country · Sri Lanka
-          </figcaption>
-        </figure>
+
+        <div className="benefits__list">
+          {benefits.map((benefit) => (
+            <article
+              className="benefits__item"
+              key={benefit.number}
+              data-reveal
+            >
+              <span className="benefits__number">{benefit.number}</span>
+              <h3>{benefit.title}</h3>
+              <p>{benefit.description}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
