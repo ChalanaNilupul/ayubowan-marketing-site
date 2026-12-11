@@ -38,14 +38,14 @@ ffmpeg -i public/media/full.mp4 \
 
 ### Chapters
 
-| Time | Chapter |
-|---|---|
-| 0s | The reservation |
-| 7s | The arrival |
-| 14.5s | The front desk |
-| 24s | The room |
-| 33.5s | The bedside QR |
-| 42s | The morning |
+| Time  | Chapter         |
+| ----- | --------------- |
+| 0s    | The reservation |
+| 7s    | The arrival     |
+| 14.5s | The front desk  |
+| 24s   | The room        |
+| 33.5s | The bedside QR  |
+| 42s   | The morning     |
 
 Captions fade over 0.7s at each boundary with `t` thresholds — the first and last chapters do not fade out. Scroll distance is the only input; the video is never played with `play()`.
 
