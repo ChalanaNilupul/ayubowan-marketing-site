@@ -39,8 +39,6 @@ const CHAPTERS: Chapter[] = [
 const EXPAND = 0.18;
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const clock = (s: number) =>
-  `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const easeInOut = (n: number) =>
   n < 0.5 ? 4 * n * n * n : 1 - Math.pow(-2 * n + 2, 3) / 2;
@@ -74,12 +72,9 @@ export default function Film({
   const uiRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const capRef = useRef<HTMLDivElement>(null);
-  const idxRef = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
   const copyRef = useRef<HTMLParagraphElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
-  const timeRef = useRef<HTMLSpanElement>(null);
-  const railRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   useEffect(() => {
     if (reduced || !active) return;
@@ -100,8 +95,10 @@ export default function Film({
     let current = 0;
     let duration = 0;
     let chapter = -1;
-    let lastSeek = 0;
-    let lastClock = "";
+    let pendingSeek = -1;
+    let resizing = false;
+    let resizeTimer = 0;
+    let wasMobile = window.matchMedia("(max-width: 860px)").matches;
     let restTop = 0;
     let restBottom = 0;
     let restSide = 0;
@@ -116,22 +113,59 @@ export default function Film({
     const setChapter = (i: number) => {
       if (i === chapter) return;
       chapter = i;
-      if (idxRef.current) idxRef.current.textContent = pad(i + 1);
       if (titleRef.current) titleRef.current.textContent = CHAPTERS[i].title;
       if (copyRef.current) copyRef.current.textContent = CHAPTERS[i].copy;
-      railRefs.current.forEach((li, j) =>
-        li?.classList.toggle("is-live", j === i),
-      );
     };
 
     const measure = () => {
-      const pr = pin.getBoundingClientRect();
-      const tr = text.getBoundingClientRect();
-      const lr = labels.getBoundingClientRect();
-      restTop = Math.max(tr.bottom - pr.top + 26, pr.height * 0.42);
-      restBottom = Math.max(pr.bottom - lr.top + 12, 56);
-      restSide = Math.max(pr.width * 0.04, 16);
+      // layout offsets: unaffected by the intro's transform/opacity while expanded
+      const pinH = pin.clientHeight;
+      const pinW = pin.clientWidth;
+      const textBottom = text.offsetTop + text.offsetHeight;
+      const labelsTop = labels.offsetTop;
+      restTop = Math.max(textBottom + 26, pinH * 0.42);
+      restBottom = Math.max(pinH - labelsTop + 12, 56);
+      restSide = Math.max(pinW * 0.04, 16);
     };
+
+    const timeAt = (p: number) => {
+      if (duration <= 0) return -1;
+      const fp = clamp01((p - EXPAND) / (1 - EXPAND));
+      return fp * (duration - 0.06);
+    };
+
+    const seekTo = (t: number, force = false) => {
+      if (t < 0 || duration <= 0 || resizing) return;
+      if (video.seeking) {
+        // keep only the newest target; writing now aborts the in-flight
+        // seek and Chrome re-decodes from scratch, which shows as a freeze
+        pendingSeek = t;
+        return;
+      }
+      if (!force && Math.abs(video.currentTime - t) < 1 / 60) {
+        pendingSeek = -1;
+        return;
+      }
+      pendingSeek = -1;
+      try {
+        video.currentTime = t;
+      } catch {
+        /* the next tick retries */
+      }
+    };
+
+    const onSeeked = () => {
+      const t = pendingSeek;
+      pendingSeek = -1;
+      if (t < 0 || resizing || duration <= 0) return;
+      if (Math.abs(video.currentTime - t) < 1 / 60) return;
+      try {
+        video.currentTime = t;
+      } catch {
+        /* the next tick retries */
+      }
+    };
+    video.addEventListener("seeked", onSeeked);
 
     const apply = (p: number) => {
       // 0 → card in the hero, 1 → full-bleed film
@@ -160,21 +194,9 @@ export default function Film({
       ui.style.opacity = String(uiOn);
 
       const fp = clamp01((p - EXPAND) / (1 - EXPAND));
-      if (duration > 0) {
-        const t = fp * (duration - 0.06);
-        const now = performance.now();
-        if (
-          now - lastSeek > 1000 / 34 &&
-          Math.abs(video.currentTime - t) > 1 / 30
-        ) {
-          lastSeek = now;
-          video.currentTime = t;
-        }
-        const c = clock(t);
-        if (timeRef.current && c !== lastClock) {
-          lastClock = c;
-          timeRef.current.textContent = c;
-        }
+      const t = timeAt(p);
+      if (t >= 0) {
+        seekTo(t);
 
         let i = 0;
         for (let j = 0; j < CHAPTERS.length; j++)
@@ -226,16 +248,90 @@ export default function Film({
       gsap.ticker.add(tick!);
     };
 
+    // A scroll stop between chapters rests on a half-blended morph frame.
+    // Settle the scroll onto the nearest chapter once the user pauses.
+    let snapTimer = 0;
+    const snapToChapter = () => {
+      if (resizing || duration <= 0) return;
+      const rect = section.getBoundingClientRect();
+      if (rect.top > 0 || rect.bottom < window.innerHeight - 1) return;
+      const maxScroll = section.offsetHeight - window.innerHeight;
+      if (maxScroll <= 0) return;
+      const fp = (t: number) =>
+        EXPAND + clamp01(t / (duration - 0.06)) * (1 - EXPAND);
+      const points = [0, ...CHAPTERS.map((c) => fp(c.at)), 1];
+      const p = clamp01((window.scrollY - section.offsetTop) / maxScroll);
+      let best = points[0];
+      for (const point of points)
+        if (Math.abs(point - p) < Math.abs(best - p)) best = point;
+      const y = section.offsetTop + best * maxScroll;
+      if (Math.abs(window.scrollY - y) < 14) return;
+      window.dispatchEvent(
+        new CustomEvent("ayubowan:snap", { detail: y }),
+      );
+    };
+    const onScrollIdle = () => {
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(snapToChapter, 180);
+    };
+    window.addEventListener("scroll", onScrollIdle, { passive: true });
+
     frameRaf = requestAnimationFrame(setup);
-    const onResize = () => ScrollTrigger.refresh();
-    window.addEventListener("orientationchange", onResize);
+
+    const settle = () => {
+      onMeta();
+      measure();
+      ScrollTrigger.refresh();
+      if (!trigger) return;
+      current = trigger.progress;
+      apply(current);
+      const t = timeAt(current);
+      if (t >= 0) seekTo(t, true);
+    };
+
+    const onResize = () => {
+      resizing = true;
+      // re-layout immediately so the intro is never left clipped mid-resize
+      measure();
+      apply(current);
+
+      // DevTools / window switches into the mobile layout keep the desktop
+      // scroll offset, which lands mid-film with the intro already faded out.
+      const isMobile = window.matchMedia("(max-width: 860px)").matches;
+      if (isMobile && !wasMobile) {
+        const r = section.getBoundingClientRect();
+        if (r.top < 0 && r.bottom > 0) {
+          window.dispatchEvent(new CustomEvent("ayubowan:stage-top"));
+        }
+      }
+      wasMobile = isMobile;
+
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizing = false;
+        settle();
+      }, 180);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") onResize();
+    };
+
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       cancelAnimationFrame(frameRaf);
       if (tick) gsap.ticker.remove(tick);
       if (trigger) trigger.kill();
       video.removeEventListener("loadedmetadata", onMeta);
-      window.removeEventListener("orientationchange", onResize);
+      video.removeEventListener("seeked", onSeeked);
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("scroll", onScrollIdle);
+      window.clearTimeout(snapTimer);
+      window.clearTimeout(resizeTimer);
     };
   }, [reduced, active]);
 
@@ -261,8 +357,10 @@ export default function Film({
         data-hero
         style={{ "--d": "180ms" } as CSSProperties}
       >
-        <p>Crafted for hospitality </p>
-        {/* <p>From the first reservation to the final farewell.</p> */}
+        <p>
+          Direct booking, front desk, housekeeping and the guest portal — one
+          system for independent hotels.
+        </p>
       </div>
       <div
         className="stage__actions"
@@ -308,29 +406,7 @@ export default function Film({
           <div className="film__grain" aria-hidden="true" />
 
           <div className="film__ui" ref={uiRef}>
-            <p className="film__obi" aria-hidden="true">
-              The stay — one take
-            </p>
-
-            <ol className="film__rail" aria-hidden="true">
-              {CHAPTERS.map((c, i) => (
-                <li
-                  key={c.title}
-                  ref={(el) => {
-                    railRefs.current[i] = el;
-                  }}
-                >
-                  <b>{pad(i + 1)}</b>
-                  <span>{c.title}</span>
-                </li>
-              ))}
-            </ol>
-
             <div className="film__caption" ref={capRef}>
-              <p className="film__caption-idx">
-                Chapter <span ref={idxRef}>01</span>{" "}
-                <i>/ {pad(CHAPTERS.length)}</i>
-              </p>
               <h2 className="film__caption-title">
                 <span ref={titleRef}>{CHAPTERS[0].title}</span>
               </h2>
@@ -340,20 +416,14 @@ export default function Film({
             </div>
 
             <div className="film__timeline">
-              <span className="film__time" ref={timeRef}>
-                00:00
-              </span>
               <div className="film__track" aria-hidden="true">
                 <span className="film__fill" ref={fillRef} />
               </div>
-              <span className="film__time film__time--total">00:47</span>
             </div>
           </div>
 
           <div className="stage__bar" ref={barRef}>
-            <span>
-              <b>01</b> / The guest journey
-            </span>
+            <span>The guest journey</span>
             <span className="stage__bar-r">
               Scroll to experience <ChevronDown />
             </span>
@@ -363,9 +433,9 @@ export default function Film({
         <div className="stage__labels" ref={labelsRef}>
           <span>Reservations</span>
           <div className="stage__labels-mid">
-            <span className="stage__labels-mark" aria-hidden="true">
+            {/* <span className="stage__labels-mark" aria-hidden="true">
               <ChevronDown />
-            </span>
+            </span> */}
             <span>Hotel operations</span>
           </div>
           <span>Guest experience</span>

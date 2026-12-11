@@ -28,12 +28,13 @@ ffmpeg -i public/media/full.mp4 \
 `src/components/Film.tsx` renders the hero and the film as one sticky stage:
 
 - `.stage { height: 560svh }` (520svh at ≤860px). Its child `.stage__pin` is `position: sticky; top: 0; height: 100svh; overflow: hidden`, so the viewport holds the intro while the page scrolls.
-- At rest the intro copy sits on the cream page and the video is a rounded card beneath it. The card is not resized — `.stage__frame` fills the pin and a `clip-path: inset(top right bottom left round 22px)` carves out the card. `measure()` derives the rest insets from the real element positions: `restTop` from the intro bottom, `restBottom` from the labels top, `restSide` from the viewport width.
+- At rest the intro copy sits on the cream page and the video is a rounded card beneath it. The card is not resized — `.stage__frame` fills the pin and a `clip-path: inset(top right bottom left round 22px)` carves out the card. `measure()` derives the rest insets from layout offsets (`offsetTop` / `offsetHeight` / `clientHeight`), not `getBoundingClientRect`, because the intro is translated while the card expands and would otherwise corrupt the measurements after a resize.
 - A `ScrollTrigger` runs `start: 'top top'` → `end: 'bottom bottom'`. The first `EXPAND = 0.18` of progress (≈ one viewport of scroll) is the card-to-fullscreen morph; the remaining 82% scrubs the film.
 - The morph is split in two: the side and bottom insets close over the first 45% of `EXPAND` while the intro copy fades, then the top inset closes over the last 55% once the copy is gone. The navy card bar follows the clipped bottom edge and fades out with it; the film UI (rail, chapter caption, timeline) fades in at the end of the rise.
 - Progress `p` maps to `t = fp * (duration - 0.06)` where `fp = (p - EXPAND) / (1 - EXPAND)`.
 - The ticker lerps at 0.22 per frame toward the trigger progress; any jump larger than 0.1 snaps immediately, so a page load or a fast fling resolves in one frame instead of sliding.
-- Video seeks are capped at ~34 per second. Assigning `currentTime` on every animation frame queues decodes faster than the browser can retire them, which shows up as dropped frames; the cap keeps the decoder at a sustainable rate.
+- `seekTo(t, force)` never stacks seeks: while `video.seeking`, the newest target is held in `pendingSeek` and written only from the `seeked` handler. (Writing `currentTime` mid-seek makes Chrome abort and re-decode, which reads as a hard freeze.) Seeks within a frame are skipped, a queue write identical to the current position is dropped, and nothing is written while a resize is settling.
+- A resize sets `resizing` and waits 180ms for it to settle, then re-reads `duration`, re-measures, refreshes the trigger, re-applies the current scroll position and forces one seek. `visibilitychange` reuses the same path.
 - The same tick drives the timeline fill (`scaleX(fp)`), the timecode, and the caption.
 
 ### Chapters

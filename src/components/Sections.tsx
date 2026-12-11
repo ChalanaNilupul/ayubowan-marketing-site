@@ -1,9 +1,44 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowIcon } from "./Icons";
+import { ArrowIcon, CommissionIcon, QrIcon, ViewsIcon } from "./Icons";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const PROOF = [
+  { n: "0%", l: "commission on direct bookings", icon: CommissionIcon },
+  { n: "1 QR", l: "opens the guest stay — no app to download", icon: QrIcon },
+  {
+    n: "3",
+    l: "connected views — desk, booking, guest portal",
+    icon: ViewsIcon,
+  },
+];
+
+export function Proof() {
+  return (
+    <section className="proof" aria-label="Why independents choose Ayubowan">
+      <div className="shell proof__grid">
+        <div className="proof__lead" data-reveal>
+          <p className="eyebrow">Built for independents</p>
+          <p className="proof__note">
+            One system behind the front desk, the booking page and every guest
+            request.
+          </p>
+        </div>
+        {PROOF.map(({ n, l, icon: Icon }) => (
+          <div className="proof__item" key={n} data-reveal>
+            <span className="proof__icon" aria-hidden="true">
+              <Icon />
+            </span>
+            <strong>{n}</strong>
+            <span>{l}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function Manifesto() {
   return (
@@ -85,7 +120,7 @@ const JOURNEY = [
     description:
       "Every memorable stay begins somewhere. A beautiful digital experience introduces the property and invites guests to explore.",
     detail: "PROPERTY WEBSITE · DIGITAL PRESENCE",
-    image: "/frames/still-0.2.jpg",
+    image: "/frames/still-6.0.jpg",
   },
   {
     number: "02",
@@ -94,7 +129,7 @@ const JOURNEY = [
     description:
       "Guests explore availability, choose their stay and make a reservation through a seamless booking experience.",
     detail: "BOOKING · RESERVATIONS",
-    image: "/frames/still-6.0.jpg",
+    image: "/frames/still-0.2.jpg",
   },
   {
     number: "03",
@@ -103,7 +138,7 @@ const JOURNEY = [
     description:
       "The guest arrives. The front desk has the reservation details ready, helping the team deliver a smoother welcome.",
     detail: "FRONT DESK · GUEST PROFILES",
-    image: "/frames/still-12.5.jpg",
+    image: "/frames/still-20.5.jpg",
   },
   {
     number: "04",
@@ -121,7 +156,7 @@ const JOURNEY = [
     description:
       "A clear checkout brings the stay together, with billing and guest history connected to the same journey.",
     detail: "BILLING · CHECKOUT · GUEST HISTORY",
-    image: "/frames/still-40.5.jpg",
+    image: "/frames/still-44.5.jpg",
   },
 ];
 
@@ -299,7 +334,7 @@ export function Flow() {
             onUpdate: (self) => {
               const nextStep = Math.min(
                 JOURNEY.length - 1,
-                Math.floor(self.progress * JOURNEY.length),
+                Math.round(self.progress * (JOURNEY.length - 1)),
               );
               setActiveStep(nextStep);
             },
@@ -310,11 +345,11 @@ export function Flow() {
           if (index === 0) return;
 
           timeline
-            .to(scenes[index - 1], { autoAlpha: 0, duration: 1 }, index - 1)
+            .to(scenes[index - 1], { autoAlpha: 0, duration: 0.5 }, index - 1)
             .fromTo(
               scene,
               { autoAlpha: 0 },
-              { autoAlpha: 1, duration: 1 },
+              { autoAlpha: 1, duration: 0.5 },
               index - 1,
             );
         });
@@ -331,8 +366,7 @@ export function Flow() {
       <div className="journey__intro shell">
         <span className="eyebrow">THE GUEST JOURNEY</span>
         <h2 className="h2">
-          From the first hello
-          <br />
+          From the first hello <br className="journey__break" />
           to the last goodbye.
         </h2>
         <p>
@@ -371,9 +405,9 @@ export function Flow() {
             <div className="journey__shade" />
 
             <div className="journey__content shell">
-              <span className="journey__eyebrow">
+              {/* <span className="journey__eyebrow">
                 {step.number} — {step.eyebrow}
-              </span>
+              </span> */}
               <h3>{step.title}</h3>
               <p>{step.description}</p>
               <span className="journey__detail">{step.detail}</span>
@@ -503,7 +537,7 @@ export function Close() {
 
         <div className="contact__layout">
           <aside className="contact__aside" data-reveal>
-            <span className="contact__aside-number">01 / GETTING STARTED</span>
+            <span className="contact__aside-number">GETTING STARTED</span>
 
             <h3>
               A better way
@@ -681,27 +715,41 @@ export function Footer() {
             <h5>System</h5>
             <ul>
               <li>
-                <a href="#system">Direct booking</a>
+                <a href="/#system">Direct booking</a>
               </li>
               <li>
-                <a href="#system">Hotel operations</a>
+                <a href="/#system">Hotel operations</a>
               </li>
               <li>
-                <a href="#system">Guest portal</a>
+                <a href="/#system">Guest portal</a>
               </li>
             </ul>
           </div>
           <div>
-            <h5>Property</h5>
+            <h5>Explore</h5>
             <ul>
               <li>
-                <a href="#property">The house</a>
+                <a href="/#inside">Inside the platform</a>
               </li>
               <li>
-                <a href="#system">The platform</a>
+                <a href="/#guest-journey">The guest journey</a>
               </li>
               <li>
-                <a href="#journey">The film</a>
+                <a href="/#journey">The film</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h5>Company</h5>
+            <ul>
+              <li>
+                <a href="/about">About</a>
+              </li>
+              <li>
+                <a href="/terms">Terms of Service</a>
+              </li>
+              <li>
+                <a href="/privacy">Privacy Policy</a>
               </li>
             </ul>
           </div>
@@ -722,7 +770,10 @@ export function Footer() {
           <span>
             © {new Date().getFullYear()} Ayubowan. All rights reserved.
           </span>
-          <span>Concept branding site · platform overview</span>
+
+          <span className="footer__craft">
+            Crafted by <b>Vixo</b>
+          </span>
         </div>
       </div>
     </footer>
