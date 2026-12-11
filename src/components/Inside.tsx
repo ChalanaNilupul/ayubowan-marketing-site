@@ -1,20 +1,62 @@
-const metrics = [
-  ['Occupancy', '78%', 'Sample overview'],
-  ['Arrivals today', '08', 'Illustrative data'],
-  ['Rooms available', '06', 'Room status concept'],
-  ['Guest requests', '04', 'Needs attention'],
-]
-const arrivals = [
-  ['Amelia Perera', 'Garden Suite 02', '10:30 AM', 'Arriving'],
-  ['Daniel Fernando', 'Hill View 04', '12:15 PM', 'Confirmed'],
-  ['Maya de Silva', 'Forest Villa 01', '02:00 PM', 'Preparing'],
-]
-const rooms = [
-  ['01', 'Forest Villa', 'Occupied', 'occupied'],
-  ['02', 'Garden Suite', 'Ready', 'ready'],
-  ['03', 'Valley Room', 'Cleaning', 'cleaning'],
-  ['04', 'Hill View', 'Occupied', 'occupied'],
-]
+const WORKFLOWS = [
+  {
+    number: "01",
+    title: "Reservations",
+    description: "Bookings and guest details enter one connected system.",
+    icon: "calendar",
+  },
+  {
+    number: "02",
+    title: "Front desk",
+    description: "The team sees arrivals, departures and guest information.",
+    icon: "bell",
+  },
+  {
+    number: "03",
+    title: "Housekeeping",
+    description: "Room readiness and daily tasks stay coordinated.",
+    icon: "bed",
+  },
+  {
+    number: "04",
+    title: "Guest services",
+    description: "Requests and in-stay services reach the right team.",
+    icon: "message",
+  },
+];
+
+function WorkflowIcon({ name }: { name: string }) {
+  const icons: Record<string, React.ReactNode> = {
+    calendar: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M8 3v4M16 3v4M3 10h18M8 14h3" />
+      </>
+    ),
+    bell: (
+      <>
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </>
+    ),
+    bed: (
+      <>
+        <path d="M3 19V6M3 16h18v3M3 12h18v4M7 12V9h5a3 3 0 0 1 3 3" />
+      </>
+    ),
+    message: (
+      <>
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.7-3.4A8.5 8.5 0 1 1 21 11.5Z" />
+        <path d="M8 11h8M8 14h5" />
+      </>
+    ),
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {icons[name]}
+    </svg>
+  );
+}
 
 export default function Inside() {
   return (
@@ -27,107 +69,54 @@ export default function Inside() {
               A clearer view of <span>the whole property.</span>
             </h2>
           </div>
+
           <div className="inside__intro" data-reveal>
             <p>
-              Bring the daily picture into focus. From arrivals and room
-              readiness to the details your team needs to keep a stay moving
-              smoothly.
+              Reservations, front desk, housekeeping and guest services.
+              Different teams, connected through one shared operational picture.
             </p>
             <span>ONE WORKSPACE · CONNECTED DAILY OPERATIONS</span>
           </div>
         </div>
 
-        <div className="inside__frame" data-reveal>
-          <aside className="inside__sidebar" aria-label="Illustrative dashboard navigation">
-            <div className="inside__brand">
-              <img src="/brand/mark-cream.png" alt="" />
-              <span>AYUBOWAN</span>
-            </div>
-            <div className="inside__property">
-              <small>PROPERTY</small>
-              <b>Hill Country Retreat</b>
-              <span>Sri Lanka</span>
-            </div>
-            <nav className="inside__menu" aria-label="Dashboard preview">
-              <span className="is-active">▦ <b>Overview</b></span>
-              <span>▣ <b>Reservations</b></span>
-              <span>▤ <b>Rooms</b></span>
-              <span>♙ <b>Guests</b></span>
-              <span>☷ <b>Operations</b></span>
-              <span>⌁ <b>Reports</b></span>
-            </nav>
-            <div className="inside__sidebar-foot">
-              <i>HR</i>
-              <span><b>Property team</b><small>Workspace preview</small></span>
-            </div>
-          </aside>
+        <div className="inside__visual" data-reveal>
+          <div className="inside__visual-head">
+            <span>HOW THE PROPERTY CONNECTS</span>
+            <span>THE AYUBOWAN WORKFLOW</span>
+          </div>
 
-          <div className="inside__workspace">
-            <header className="inside__topbar">
-              <div><small>PROPERTY / OVERVIEW</small><h3>Good morning, team</h3></div>
-              <div className="inside__topbar-right">
-                <span>Thursday, 20 December</span><i>HR</i>
-              </div>
-            </header>
-            <div className="inside__content">
-              <div className="inside__welcome">
-                <div><small>YOUR PROPERTY AT A GLANCE</small><h4>Today at Hill Country Retreat</h4></div>
-                <span>ILLUSTRATIVE PREVIEW</span>
-              </div>
-              <div className="inside__metrics">
-                {metrics.map(([label, value, note]) => (
-                  <article key={label}>
-                    <small>{label}</small><b>{value}</b><span>{note}</span>
-                  </article>
-                ))}
-              </div>
-              <div className="inside__panels">
-                <section className="inside__panel">
-                  <header>
-                    <div><small>THE FRONT DESK</small><h5>Upcoming arrivals</h5></div>
-                    <span>View all ↗</span>
-                  </header>
-                  <div className="inside__table-wrap">
-                    <table>
-                      <thead><tr><th>GUEST</th><th>ROOM</th><th>ARRIVAL</th><th>STATUS</th></tr></thead>
-                      <tbody>
-                        {arrivals.map(([guest, room, time, status]) => (
-                          <tr key={guest}>
-                            <td>{guest}</td><td>{room}</td><td>{time}</td>
-                            <td><i className={`inside__status inside__status--${status.toLowerCase()}`}>{status}</i></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-                <section className="inside__panel inside__room-panel">
-                  <header>
-                    <div><small>ROOM OVERVIEW</small><h5>Room status</h5></div>
-                    <span>04 rooms</span>
-                  </header>
-                  <div className="inside__room-list">
-                    {rooms.map(([number, type, status, tone]) => (
-                      <div className="inside__room" key={number}>
-                        <i>{number}</i>
-                        <span><b>{type}</b><small>Room {number}</small></span>
-                        <em className={`inside__room-status inside__room-status--${tone}`}>{status}</em>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
-              <p className="inside__disclaimer">
-                Concept interface · Property names, figures and guest details are illustrative sample data.
-              </p>
+          <div className="inside__hub">
+            <div className="inside__hub-mark">
+              <span>AYUBOWAN</span>
+              <strong>One connected platform</strong>
+              <small>Shared information · Connected teams</small>
             </div>
           </div>
+
+          <div className="inside__workflows">
+            {WORKFLOWS.map((item) => (
+              <article className="inside__workflow" key={item.number}>
+                <div className="inside__workflow-icon">
+                  <WorkflowIcon name={item.icon} />
+                </div>
+                <span className="inside__workflow-number">{item.number}</span>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
+
+          <p className="inside__disclaimer">
+            Conceptual illustration of connected hotel workflows. Actual
+            features and integrations depend on the selected platform modules.
+          </p>
         </div>
+
         <div className="inside__foot" data-reveal>
           <span>BUILT AROUND THE WAY YOUR PROPERTY WORKS</span>
           <span>ONE CONNECTED VIEW FOR YOUR TEAM</span>
         </div>
       </div>
     </section>
-  )
+  );
 }

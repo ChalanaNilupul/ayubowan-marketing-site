@@ -9,7 +9,8 @@ import Inside from "./components/Inside";
 import {
   Manifesto,
   Flow,
-  Property,
+  PlatformBenefits,
+  Pricing,
   Close,
   Footer,
 } from "./components/Sections";
@@ -153,7 +154,8 @@ export default function App() {
         <Ecosystem />
         <Inside />
         <Flow />
-        <Property />
+        <PlatformBenefits />
+        <Pricing />
         <Close />
       </main>
       <Footer />
