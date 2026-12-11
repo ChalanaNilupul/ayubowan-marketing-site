@@ -1,99 +1,130 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowIcon } from './Icons'
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowIcon } from "./Icons";
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger);
 
 export function Manifesto() {
   return (
-    <section className="manifesto">
-      <div className="shell manifesto__grid">
-        <div data-reveal>
-          <p className="eyebrow">Why one system</p>
-          <h2 className="h2">
-            Not a booking engine.
-            <br />The whole operation.
-          </h2>
+    <section className="manifesto" aria-labelledby="manifesto-title">
+      <div className="shell">
+        <div className="manifesto__intro">
+          <div className="manifesto__heading" data-reveal>
+            <p className="eyebrow">A more connected way to host</p>
+
+            <h2 className="manifesto__title" id="manifesto-title">
+              Not another tool to manage.
+              <span>One system for the entire stay.</span>
+            </h2>
+          </div>
+
+          <div className="manifesto__copy" data-reveal>
+            <p className="manifesto__lead">
+              Great hospitality feels effortless to a guest. Behind the scenes,
+              it takes a team moving in sync.
+            </p>
+
+            <p>
+              AYUBOWAN brings the key parts of a property's operation into one
+              connected platform — from the first reservation and the front desk
+              to the guest experience during a stay. So your team can spend less
+              time switching between disconnected tools and more time looking
+              after people.
+            </p>
+          </div>
         </div>
-        <div className="manifesto__body" data-reveal>
-          <p>
-            Most hotels run a booking site, a property system, a housekeeping sheet and a guest chat
-            app that never speak to each other. The guest is re-typed at every door, and the owner
-            sees the stay in fragments.
-          </p>
-          <p>
-            Ayubowan is one platform for the property. The reservation, the front desk, housekeeping
-            and the in-room portal share the same record — written once, read everywhere.
-          </p>
-          <dl className="facts">
+
+        <div
+          className="manifesto__principles"
+          aria-label="The AYUBOWAN approach"
+        >
+          <article className="manifesto__principle" data-reveal>
+            <span className="manifesto__index">01</span>
             <div>
-              <dt>Guest record</dt>
-              <dd>One</dd>
+              <h3>One connected picture</h3>
+              <p>
+                Keep reservation and stay information connected across the
+                property.
+              </p>
             </div>
+          </article>
+
+          <article className="manifesto__principle" data-reveal>
+            <span className="manifesto__index">02</span>
             <div>
-              <dt>Tools replaced</dt>
-              <dd>Three</dd>
+              <h3>Teams in sync</h3>
+              <p>
+                Give each part of the operation a clearer view of what needs
+                attention.
+              </p>
             </div>
+          </article>
+
+          <article className="manifesto__principle" data-reveal>
+            <span className="manifesto__index">03</span>
             <div>
-              <dt>Apps to install</dt>
-              <dd>None</dd>
+              <h3>Hospitality first</h3>
+              <p>
+                Make the systems work quietly in the background, so people stay
+                at the centre.
+              </p>
             </div>
-          </dl>
+          </article>
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 const STEPS = [
   {
-    k: '01',
-    title: 'Reserve',
-    copy: 'Availability and rate locked on the property’s own booking page.',
+    k: "01",
+    title: "Reserve",
+    copy: "Availability and rate locked on the property’s own booking page.",
   },
   {
-    k: '02',
-    title: 'Arrive',
-    copy: 'The front desk opens a reservation that already exists — no re-typing.',
+    k: "02",
+    title: "Arrive",
+    copy: "The front desk opens a reservation that already exists — no re-typing.",
   },
   {
-    k: '03',
-    title: 'In room',
-    copy: 'The QR knows the suite, the stay and the folio behind it.',
+    k: "03",
+    title: "In room",
+    copy: "The QR knows the suite, the stay and the folio behind it.",
   },
   {
-    k: '04',
-    title: 'Settle',
-    copy: 'Requests, charges and notes land on the same folio, in order.',
+    k: "04",
+    title: "Settle",
+    copy: "Requests, charges and notes land on the same folio, in order.",
   },
-]
+];
 
 export function Flow() {
-  const lineRef = useRef<HTMLDivElement>(null)
-  const sectionRef = useRef<HTMLElement>(null)
+  const lineRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!lineRef.current || !sectionRef.current) return
+    if (!lineRef.current || !sectionRef.current) return;
     const tween = gsap.fromTo(
       lineRef.current,
       { scaleX: 0 },
       {
         scaleX: 1,
-        ease: 'none',
+        ease: "none",
         scrollTrigger: {
           trigger: lineRef.current,
-          start: 'top 88%',
-          end: 'top 48%',
+          start: "top 88%",
+          end: "top 48%",
           scrub: true,
         },
       },
-    )
+    );
     return () => {
-      tween.scrollTrigger?.kill()
-      tween.kill()
-    }
-  }, [])
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
 
   return (
     <section className="flow" ref={sectionRef}>
@@ -104,8 +135,9 @@ export function Flow() {
             <h2 className="h2">The same guest, at every door.</h2>
           </div>
           <p className="lede" data-reveal>
-            No exports, no re-keying, no “can you send that across”. The guest is written once and
-            every surface reads the same record, from booking to checkout.
+            No exports, no re-keying, no “can you send that across”. The guest
+            is written once and every surface reads the same record, from
+            booking to checkout.
           </p>
         </div>
         <div className="flow__steps">
@@ -122,33 +154,33 @@ export function Flow() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 export function Property() {
-  const imgRef = useRef<HTMLImageElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (!imgRef.current) return
+    if (!imgRef.current) return;
     const tween = gsap.fromTo(
       imgRef.current,
       { yPercent: -6 },
       {
         yPercent: 6,
-        ease: 'none',
+        ease: "none",
         scrollTrigger: {
           trigger: imgRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
+          start: "top bottom",
+          end: "bottom top",
           scrub: true,
         },
       },
-    )
+    );
     return () => {
-      tween.scrollTrigger?.kill()
-      tween.kill()
-    }
-  }, [])
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
 
   return (
     <section className="property" id="property">
@@ -157,9 +189,10 @@ export function Property() {
           <p className="eyebrow">The reference property</p>
           <h2 className="h2">Hatton. Laxapana. 1,100 metres.</h2>
           <p className="lede">
-            A cliffside house above the Maskeliya valley, four kilometres from Laxapana falls —
-            twelve suites, 80% off-grid, and every surface of Ayubowan running live. The reference
-            property the platform was built around.
+            A cliffside house above the Maskeliya valley, four kilometres from
+            Laxapana falls — twelve suites, 80% off-grid, and every surface of
+            Ayubowan running live. The reference property the platform was built
+            around.
           </p>
           <dl className="property__stats">
             <div>
@@ -181,12 +214,18 @@ export function Property() {
           </dl>
         </div>
         <figure className="property__media" data-reveal>
-          <img ref={imgRef} src="/frames/still-31.5.jpg" alt="The Ayubowan entrance at dusk" />
-          <figcaption className="property__caption">Hill country · Sri Lanka</figcaption>
+          <img
+            ref={imgRef}
+            src="/frames/still-31.5.jpg"
+            alt="The Ayubowan entrance at dusk"
+          />
+          <figcaption className="property__caption">
+            Hill country · Sri Lanka
+          </figcaption>
         </figure>
       </div>
     </section>
-  )
+  );
 }
 
 export function Close() {
@@ -198,8 +237,8 @@ export function Close() {
           Run the whole stay.
         </h2>
         <p data-reveal>
-          See the platform walked through on a live property — booking, front desk, housekeeping
-          and the in-room guest portal.
+          See the platform walked through on a live property — booking, front
+          desk, housekeeping and the in-room guest portal.
         </p>
         <div className="close__actions" data-reveal>
           <a className="btn btn--cream" href="mailto:hello@ayubowan.lk">
@@ -211,7 +250,7 @@ export function Close() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 export function Footer() {
@@ -222,8 +261,8 @@ export function Footer() {
           <div>
             <img src="/brand/logo-cream.png" alt="Ayubowan" />
             <p className="footer__note">
-              One platform for independent hotels — direct booking, front desk, housekeeping and an
-              in-room guest portal, built around the stay.
+              One platform for independent hotels — direct booking, front desk,
+              housekeeping and an in-room guest portal, built around the stay.
             </p>
           </div>
           <div>
@@ -268,10 +307,12 @@ export function Footer() {
           </div>
         </div>
         <div className="footer__base">
-          <span>© {new Date().getFullYear()} Ayubowan. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} Ayubowan. All rights reserved.
+          </span>
           <span>Concept branding site · platform overview</span>
         </div>
       </div>
     </footer>
-  )
+  );
 }
