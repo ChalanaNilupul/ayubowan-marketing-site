@@ -375,7 +375,7 @@ body.is-scrolled .nav {
   font-style: normal;
   font-weight: 400;
   /* letter-spacing: -0.035em; */
-  color: var(--moss);
+  color: var(--amber);
 }
 .stage__sub {
   margin: clamp(14px, 2.2vh, 22px) auto 0;
