@@ -2,22 +2,84 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Ayubowan — Smarter Stays, Warmer Welcomes</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+
+    <!-- Primary SEO -->
+    <title>Ayubowan | Hospitality Management & Guest Experience Platform</title>
     <meta
       name="description"
-      content="Ayubowan is one hospitality platform for hotel owners — direct booking, front desk operations, housekeeping and an in-room guest portal, built as a single product."
+      content="Discover Ayubowan, an integrated hospitality platform bringing hotel operations, direct bookings, front desk management, housekeeping and guest experiences together."
     />
-    <meta name="theme-color" content="#0B1A2C" />
-    <meta property="og:title" content="Ayubowan — Smarter Stays, Warmer Welcomes" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="author" content="Ayubowan" />
+    <meta name="theme-color" content="#FAF6EC" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Search Engine Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="any" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- Browser Theme Favicon -->
+    <link
+      id="theme-favicon"
+      rel="icon"
+      type="image/png"
+      href="/brand/mark-ink.png"
+    />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ayubowan" />
+    <meta
+      property="og:title"
+      content="Ayubowan | A Warmer Way to Experience Hospitality"
+    />
     <meta
       property="og:description"
-      content="One platform for the whole stay. Direct booking, front desk and the in-room guest portal — built for hotel owners."
+      content="One connected hospitality ecosystem. Smarter hotel operations, seamless bookings and unforgettable guest experiences."
     />
-    <meta property="og:type" content="website" />
-    <link rel="icon" type="image/png" href="/brand/mark-ink.png" />
+    <meta property="og:image" content="/brand/og-image.jpg" />
+    <meta property="og:image:alt" content="Ayubowan hospitality ecosystem" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ayubowan | Hospitality, Reimagined" />
+    <meta
+      name="twitter:description"
+      content="One connected platform for smarter hotel operations and warmer guest experiences."
+    />
+    <meta name="twitter:image" content="/brand/og-image.jpg" />
+
+    <!-- Browser Theme Detection -->
+    <script>
+      (() => {
+        const favicon = () => {
+          const dark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+
+          const icon = document.getElementById("theme-favicon");
+
+          if (icon) {
+            icon.href = dark ? "/brand/mark-cream.png" : "/brand/mark-ink.png";
+          }
+        };
+
+        favicon();
+
+        const theme = window.matchMedia("(prefers-color-scheme: dark)");
+
+        theme.addEventListener("change", favicon);
+      })();
+    </script>
+
     <link rel="preload" as="image" href="/frames/still-0.2.jpg" />
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
