@@ -16,6 +16,7 @@ export default function Nav() {
         <a href="#journey">The film</a>
         <a href="#system">The platform</a>
         <a href="#benefits">Why AYUBOWAN</a>
+        <a href="#pricing">Pricing</a>
       </nav>
       <a className="btn nav__cta" href="#contact">
         Request a demo <ArrowIcon />

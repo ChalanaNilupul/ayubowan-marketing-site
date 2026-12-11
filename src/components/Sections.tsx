@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowIcon } from "./Icons";
@@ -124,6 +124,145 @@ const JOURNEY = [
     image: "/frames/still-40.5.jpg",
   },
 ];
+
+const PRICING_PLANS = [
+  {
+    number: "01",
+    name: "Starter",
+    description: "A stronger foundation for independent stays.",
+    monthly: "19,500",
+    setup: "50,000–75,000",
+    features: [
+      "Core hotel management",
+      "Reservations and room management",
+      "Branded property website",
+      "Direct booking experience",
+      "Guest portal and service requests",
+      "Essential reports",
+    ],
+  },
+  {
+    number: "02",
+    name: "Growth",
+    description: "More connected operations for growing properties.",
+    monthly: "34,500",
+    setup: "100,000–175,000",
+    featured: true,
+    features: [
+      "Everything in Starter",
+      "Expanded room and user capacity",
+      "Advanced operational workflows",
+      "Guest communication tools",
+      "Advanced reporting",
+      "Optional integration opportunities",
+    ],
+  },
+  {
+    number: "03",
+    name: "Resort",
+    description: "A tailored platform for larger, complex properties.",
+    monthly: "59,500+",
+    setup: "200,000–400,000+",
+    features: [
+      "Everything in Growth",
+      "Larger property configurations",
+      "Custom workflows",
+      "Tailored design and onboarding",
+      "Custom integration scoping",
+      "Tailored support arrangements",
+    ],
+  },
+];
+
+export function Pricing() {
+  return (
+    <section className="pricing" id="pricing">
+      <div className="shell">
+        <div className="pricing__intro" data-reveal>
+          <div>
+            <p className="eyebrow">INVEST IN BETTER HOSPITALITY</p>
+            <h2 className="h2">
+              The right foundation.
+              <br />
+              Room to grow.
+            </h2>
+          </div>
+
+          <p className="pricing__lead">
+            A platform shaped around your property, your team and the way you
+            welcome guests. Choose a starting point, then let's shape the right
+            setup together.
+          </p>
+        </div>
+
+        <div className="pricing__caption">
+          <span>INDICATIVE PRICING</span>
+          <span>ALL PRICES IN LKR</span>
+        </div>
+
+        <div className="pricing__grid">
+          {PRICING_PLANS.map((plan) => (
+            <article
+              className={`pricing__card ${
+                plan.featured ? "pricing__card--featured" : ""
+              }`}
+              key={plan.number}
+              data-reveal
+            >
+              {plan.featured && (
+                <span className="pricing__recommended">RECOMMENDED</span>
+              )}
+
+              <div className="pricing__card-head">
+                <span className="pricing__number">{plan.number}</span>
+                <h3>{plan.name}</h3>
+                <p>{plan.description}</p>
+              </div>
+
+              <div className="pricing__price">
+                <span>FROM</span>
+                <div>
+                  <span className="pricing__currency">LKR</span>
+                  <strong>{plan.monthly}</strong>
+                </div>
+                <span className="pricing__period">/ MONTH</span>
+              </div>
+
+              <div className="pricing__setup">
+                <span>ONE-TIME SETUP</span>
+                <strong>LKR {plan.setup}</strong>
+              </div>
+
+              <div className="pricing__features">
+                <span className="pricing__features-title">WHAT'S INCLUDED</span>
+
+                <ul>
+                  {plan.features.map((feature) => (
+                    <li key={feature}>
+                      <span aria-hidden="true">+</span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a className="pricing__link" href="#contact">
+                Discuss this package <ArrowIcon />
+              </a>
+            </article>
+          ))}
+        </div>
+
+        <p className="pricing__note" data-reveal>
+          These prices are indicative and subject to property requirements.
+          Final setup and subscription costs are confirmed after consultation.
+          Third-party services, payment processing fees, taxes and custom
+          integrations may incur additional charges.
+        </p>
+      </div>
+    </section>
+  );
+}
 
 export function Flow() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -307,24 +446,219 @@ export function PlatformBenefits() {
 }
 
 export function Close() {
+  function handleDemoRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+
+    const subject = `AYUBOWAN Demo Request — ${data.get("propertyName")}`;
+    const body = [
+      "AYUBOWAN DEMO REQUEST",
+      "",
+      `Property: ${data.get("propertyName")}`,
+      `Contact person: ${data.get("contactName")}`,
+      `Email: ${data.get("email")}`,
+      `Phone / WhatsApp: ${data.get("phone") || "Not provided"}`,
+      `Property type: ${data.get("propertyType")}`,
+      `Number of rooms: ${data.get("roomCount")}`,
+      `Package interest: ${data.get("package")}`,
+      "",
+      "Additional information:",
+      data.get("message") || "None provided",
+    ].join("\n");
+
+    const mailto = `mailto:hello@ayubowan.lk?subject=${encodeURIComponent(
+      subject,
+    )}&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailto;
+  }
+
   return (
-    <section className="close" id="contact">
+    <section className="contact" id="contact">
       <div className="shell">
-        <img src="/brand/logo-cream.png" alt="Ayubowan" data-reveal />
-        <h2 className="display" data-reveal>
-          Run the whole stay.
-        </h2>
-        <p data-reveal>
-          See the platform walked through on a live property — booking, front
-          desk, housekeeping and the in-room guest portal.
-        </p>
-        <div className="close__actions" data-reveal>
-          <a className="btn btn--cream" href="mailto:hello@ayubowan.lk">
-            Request a demo <ArrowIcon />
-          </a>
-          <a className="btn btn--ghost" href="#journey">
-            Watch the film
-          </a>
+        <div className="contact__intro" data-reveal>
+          <div>
+            <p className="eyebrow">LET'S TALK HOSPITALITY</p>
+            <h2 className="display">
+              Your next chapter
+              <span>starts with a conversation.</span>
+            </h2>
+          </div>
+
+          <div className="contact__intro-copy">
+            <p>
+              Tell us a little about your property. We'll use that information
+              to understand your operation and arrange a walkthrough of AYUBOWAN
+              around your needs.
+            </p>
+            <a href="mailto:hello@ayubowan.lk" className="contact__email">
+              hello@ayubowan.lk <ArrowIcon />
+            </a>
+          </div>
+        </div>
+
+        <div className="contact__layout">
+          <aside className="contact__aside" data-reveal>
+            <span className="contact__aside-number">01 / GETTING STARTED</span>
+
+            <h3>
+              A better way
+              <br />
+              to welcome guests.
+            </h3>
+
+            <p>
+              Whether you run a boutique hotel, guesthouse or resort, let's
+              explore how a connected system could work for your property.
+            </p>
+
+            <div className="contact__steps">
+              <div>
+                <span>01</span>
+                <p>Tell us about your property.</p>
+              </div>
+              <div>
+                <span>02</span>
+                <p>We'll understand your requirements.</p>
+              </div>
+              <div>
+                <span>03</span>
+                <p>Arrange a personalised platform walkthrough.</p>
+              </div>
+            </div>
+
+            <div className="contact__aside-foot">
+              <span>BUILT FOR HOSPITALITY</span>
+              <span>SRI LANKA</span>
+            </div>
+          </aside>
+
+          <form
+            className="contact__form"
+            onSubmit={handleDemoRequest}
+            data-reveal
+          >
+            <div className="contact__form-head">
+              <div>
+                <span className="eyebrow">DEMO ENQUIRY</span>
+                <h3>Tell us about your property.</h3>
+              </div>
+              <span className="contact__required">* REQUIRED FIELDS</span>
+            </div>
+
+            <div className="contact__fields">
+              <label className="contact__field">
+                <span>Property name *</span>
+                <input
+                  type="text"
+                  name="propertyName"
+                  placeholder="Your hotel or property name"
+                  autoComplete="organization"
+                  required
+                />
+              </label>
+
+              <label className="contact__field">
+                <span>Your name *</span>
+                <input
+                  type="text"
+                  name="contactName"
+                  placeholder="Full name"
+                  autoComplete="name"
+                  required
+                />
+              </label>
+
+              <label className="contact__field">
+                <span>Email address *</span>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  required
+                />
+              </label>
+
+              <label className="contact__field">
+                <span>Phone / WhatsApp</span>
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="+94 7X XXX XXXX"
+                  autoComplete="tel"
+                />
+              </label>
+
+              <label className="contact__field">
+                <span>Property type *</span>
+                <select name="propertyType" defaultValue="" required>
+                  <option value="" disabled>
+                    Select property type
+                  </option>
+                  <option value="Boutique hotel">Boutique hotel</option>
+                  <option value="Hotel">Hotel</option>
+                  <option value="Resort">Resort</option>
+                  <option value="Guesthouse">Guesthouse</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <label className="contact__field">
+                <span>Number of rooms *</span>
+                <select name="roomCount" defaultValue="" required>
+                  <option value="" disabled>
+                    Select room capacity
+                  </option>
+                  <option value="1–10 rooms">1–10 rooms</option>
+                  <option value="11–25 rooms">11–25 rooms</option>
+                  <option value="26–50 rooms">26–50 rooms</option>
+                  <option value="51–100 rooms">51–100 rooms</option>
+                  <option value="100+ rooms">100+ rooms</option>
+                </select>
+              </label>
+
+              <label className="contact__field contact__field--full">
+                <span>Package you're interested in</span>
+                <select name="package" defaultValue="Not sure yet">
+                  <option value="Not sure yet">Not sure yet</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Growth">Growth</option>
+                  <option value="Resort">Resort</option>
+                </select>
+              </label>
+
+              <label className="contact__field contact__field--full">
+                <span>Anything else we should know?</span>
+                <textarea
+                  name="message"
+                  rows={4}
+                  placeholder="Tell us about your property, current systems or what you'd like to improve..."
+                />
+              </label>
+            </div>
+
+            <div className="contact__submit">
+              <p>
+                Your details will be placed into an email draft so you can
+                review it before sending.
+              </p>
+
+              <button className="btn btn--dark" type="submit">
+                Request a demo <ArrowIcon />
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div className="contact__bottom" data-reveal>
+          <span>BETTER SYSTEMS. WARMER HOSPITALITY.</span>
+          <a href="#top">BACK TO THE BEGINNING ↑</a>
         </div>
       </div>
     </section>

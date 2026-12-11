@@ -10,6 +10,7 @@ import {
   Manifesto,
   Flow,
   PlatformBenefits,
+  Pricing,
   Close,
   Footer,
 } from "./components/Sections";
@@ -154,6 +155,7 @@ export default function App() {
         <Inside />
         <Flow />
         <PlatformBenefits />
+        <Pricing />
         <Close />
       </main>
       <Footer />
